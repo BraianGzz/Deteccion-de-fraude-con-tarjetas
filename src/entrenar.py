@@ -1,22 +1,27 @@
-from pathlib import Path
-import sys
+# --- Importación de librerías ---
+from pathlib import Path  # Manejo de rutas de archivos y carpetas
+import sys  # Mostrar errores por consola y cerrar el script si falla
 
-import joblib
-import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.neural_network import MLPClassifier
-from sklearn.preprocessing import StandardScaler
+import joblib  # Guardar el modelo entrenado y el escalador en disco (.pkl)
+import pandas as pd  # Leer y manipular el dataset (CSV / tablas)
+from sklearn.model_selection import train_test_split  # Dividir datos en entrenamiento y prueba
+from sklearn.neural_network import MLPClassifier  # Red neuronal multicapa (Perceptrón Multicapa)
+from sklearn.preprocessing import StandardScaler  # Normalizar/escalar variables numéricas
 
+# Ruta raíz del proyecto (sube dos carpetas desde src/entrenar.py)
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Lista con las 30 columnas de entrada que usa el modelo (Time, V1 a V28 y Amount)
 COLUMNAS_FEATURES = ["Time"] + [f"V{i}" for i in range(1, 29)] + ["Amount"]
 
 
+# Función principal que ejecuta el entrenamiento con las rutas por defecto
 def entrenar(
     ruta_csv: Path = BASE_DIR / "data" / "creditcard.csv",
     dir_modelos: Path = BASE_DIR / "models",
     ruta_muestra: Path = BASE_DIR / "data" / "muestra_prueba.csv",
 ) -> None:
     """Entrena el MLP para detección de fraude y guarda modelo, scaler y muestra de prueba."""
+    # Verificar que exista el archivo del dataset antes de empezar
     if not ruta_csv.exists():
         raise FileNotFoundError(
             f"No se encontró el dataset en '{ruta_csv}'.\n"
@@ -24,6 +29,7 @@ def entrenar(
             "y colocalo en la carpeta 'data/creditcard.csv' antes de ejecutar este script."
         )
 
+    # Crear las carpetas de salida (models y data) si todavía no existen
     dir_modelos.mkdir(parents=True, exist_ok=True)
     ruta_muestra.parent.mkdir(parents=True, exist_ok=True)
 
